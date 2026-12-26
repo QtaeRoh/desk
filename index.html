@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#ffffff"><title>올인원 자료</title>
+<style>body{margin:0;background:#fff;color:#071D2B;font:400 16px/1.6 Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}main{max-width:30em;margin:22vh auto 0;padding:0 24px}h1{font-size:22px;margin:0 0 8px}p{margin:0;color:#4A5B67}</style></head>
+<body><main><h1 id="h">여는 중입니다</h1><p id="p"></p></main>
+<script>
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.bip=e});
+if(/KAKAOTALK/i.test(navigator.userAgent)&&location.hash)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+else (async()=>{
+ const say=(a,b)=>{h.textContent=a;p.textContent=b},h=document.getElementById('h'),p=document.getElementById('p');
+ const m=location.hash.match(/^#k=([\w-]{43})$/);let k;
+ try{if(m){localStorage.setItem('desk_k',m[1]);history.replaceState(null,'',location.pathname)}k=m?m[1]:localStorage.getItem('desk_k')}catch(e){k=m&&m[1]}
+ if(!k)return say('등록한 기기에서만 열립니다','PC 대시보드의 「휴대폰에서 보기」에 있는 QR을 이 기기로 찍어 주세요.');
+ window.desk_k=k;
+ const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ let b;try{const r=await fetch('d.bin?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch(e){return say('불러오지 못했습니다','인터넷 연결을 확인하고 다시 열어 주세요.')}
+ try{const key=await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['decrypt']);
+  const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+  const t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  document.open();document.write(t);document.close()
+ }catch(e){try{localStorage.removeItem('desk_k')}catch(_){}say('열쇠가 바뀌었습니다','PC 대시보드의 「휴대폰에서 보기」에 있는 새 QR을 찍어 주세요.')}
+})();
+</script></body></html>
